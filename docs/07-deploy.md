@@ -38,3 +38,9 @@ Cek dulu MX domain: Email Routing menggantikan penerima email yang ada.
 ## 5. Gmail
 - Tambah alamat forwarding `catat+<kunci>@nadasaurus.my.id`.
 - Filter `from:(seabank.co.id OR bri.co.id OR shopee.co.id OR shopee.com OR gojek.com OR gopay.co.id)` > Forward.
+
+## Proyek Supabase aktif
+`ruangdana` (Singapura), kedua migrasi sudah dijalankan.
+- `VITE_SUPABASE_URL` dan `SUPABASE_URL`: `https://qxikwppmskvxgkcayxil.supabase.co`
+- `VITE_SUPABASE_ANON_KEY`: `sb_publishable_CAYAIwIMsLb-jLxokiho4Q_6e5MWJdj` (kunci publik)
+- `SUPABASE_SERVICE_ROLE_KEY`: ambil dari Dashboard > Settings > API Keys. Jangan di-commit.
