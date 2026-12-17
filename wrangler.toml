@@ -2,3 +2,9 @@ name = "ruang-dana"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
+
+# Nilai publik. SUPABASE_SERVICE_ROLE_KEY diisi sebagai Secret di dashboard.
+[vars]
+VITE_SUPABASE_URL = "https://qxikwppmskvxgkcayxil.supabase.co"
+VITE_SUPABASE_ANON_KEY = "sb_publishable_CAYAIwIMsLb-jLxokiho4Q_6e5MWJdj"
+SUPABASE_URL = "https://qxikwppmskvxgkcayxil.supabase.co"
