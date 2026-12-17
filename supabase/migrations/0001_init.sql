@@ -135,7 +135,7 @@ end $$;
 
 create function create_ingest_key() returns text
 language plpgsql security definer set search_path = public as $$
-declare v_key text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+declare v_key text := replace(gen_random_uuid()::text, '-', '');
 begin
   insert into ingest_keys (user_id, key_hash)
   values (auth.uid(), encode(sha256(v_key::bytea), 'hex'))

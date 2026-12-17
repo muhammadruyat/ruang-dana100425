@@ -20,7 +20,7 @@ SQL: `supabase/migrations/0001_init.sql` (diuji di Postgres 16 dengan stub `auth
 ## Endpoint server
 | Route | Auth | Body |
 |---|---|---|
-| `POST /api/webhooks/ingest` | `X-Webhook-Secret`: kunci per user | `{app, title, text, postedAt}` |
+| `POST /api/webhooks/ingest` | `X-Webhook-Secret`: kunci per user | `?app=<package>`, teks polos (baris 1 judul) |
 | Email Worker `catat@` | alamat pengirim + kunci per user (rancang di tahap 5) | MIME |
 
 Pipeline: hash kunci > cari user > whitelist > filter privasi > parse > rpc `ingest_transaction` > tulis `webhook_logs`.
