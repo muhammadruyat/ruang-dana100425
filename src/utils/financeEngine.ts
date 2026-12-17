@@ -1,165 +1,66 @@
-import type {
-  BalanceSummary,
-  ExpenseCategory,
-  PartnerId,
-  Settlement,
-  SplitType,
-  Transaction,
-} from '../types/finance';
+export type Scheme = 'equal_50_50' | 'custom_ratio' | 'full_payer' | 'talangan';
+export type Role = 'partner_a' | 'partner_b';
+export type Source = 'manual' | 'macrodroid_notif' | 'email_webhook';
 
-export function formatIDR(amount: number): string {
-  const abs = Math.round(Math.abs(amount));
-  const formatted = new Intl.NumberFormat('id-ID').format(abs);
-  return amount < 0 ? `-Rp ${formatted}` : `Rp ${formatted}`;
+export type Tx = {
+  id: string;
+  category_id: string | null;
+  paid_by_user_id: string;
+  title: string;
+  merchant: string;
+  amount_idr: number;
+  split_scheme: Scheme;
+  ratio_partner_a: number;
+  source: Source;
+  source_app_or_sender: string | null;
+  is_verified: boolean;
+  raw_payload_preview: string | null;
+  occurred_at: string;
+};
+
+export type Settlement = {
+  id: string;
+  from_user_id: string;
+  to_user_id: string;
+  amount_idr: number;
+  note: string | null;
+  settled_at: string;
+};
+
+export const rupiah = (n: number) => `${n < 0 ? '-' : ''}Rp ${Math.abs(Math.round(n)).toLocaleString('id-ID')}`;
+
+export function shareOfA(tx: Pick<Tx, 'amount_idr' | 'split_scheme' | 'ratio_partner_a'>, paidByA: boolean) {
+  if (tx.split_scheme === 'full_payer') return paidByA ? tx.amount_idr : 0;
+  if (tx.split_scheme === 'talangan') return paidByA ? 0 : tx.amount_idr;
+  const ratio = tx.split_scheme === 'equal_50_50' ? 50 : tx.ratio_partner_a;
+  return Math.round((tx.amount_idr * ratio) / 100);
 }
 
-export function computeSplitShares(
-  amount: number,
-  splitType: SplitType,
-  paidBy: PartnerId,
-  ratioPartnerA = 50
-): { shareA: number; shareB: number } {
-  const safeAmount = Math.max(0, Math.round(amount));
-  if (splitType === 'full_payer') {
-    return paidBy === 'partner_a'
-      ? { shareA: safeAmount, shareB: 0 }
-      : { shareA: 0, shareB: safeAmount };
+// Positif berarti Partner B berutang ke Partner A.
+export function netForA(txs: Tx[], settlements: Settlement[], userA: string) {
+  let net = 0;
+  for (const tx of txs) {
+    const paidByA = tx.paid_by_user_id === userA;
+    net += (paidByA ? tx.amount_idr : 0) - shareOfA(tx, paidByA);
   }
-
-  const ratioA =
-    splitType === 'equal_50_50'
-      ? 50
-      : Math.min(100, Math.max(0, Math.round(ratioPartnerA)));
-
-  const shareA = Math.round((safeAmount * ratioA) / 100);
-  const shareB = safeAmount - shareA;
-  return { shareA, shareB };
+  for (const s of settlements) net += s.from_user_id === userA ? s.amount_idr : -s.amount_idr;
+  return net;
 }
 
-export function calculateCoupleBalance(
-  transactions: Transaction[],
-  settlements: Settlement[]
-): BalanceSummary {
-  let totalSharedExpense = 0;
-  let totalAutoRecordedCount = 0;
-  let totalManualCount = 0;
-  let paidByA = 0;
-  let paidByB = 0;
-  let shareOfA = 0;
-  let shareOfB = 0;
+export const monthOf = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }).slice(0, 7);
 
-  const categoryMap = new Map<ExpenseCategory, number>();
-
-  for (const tx of transactions) {
-    const amt = Math.max(0, Math.round(tx.amount));
-    totalSharedExpense += amt;
-
-    if (tx.source === 'manual') {
-      totalManualCount += 1;
-    } else {
-      totalAutoRecordedCount += 1;
-    }
-
-    if (tx.paidBy === 'partner_a') {
-      paidByA += amt;
-    } else {
-      paidByB += amt;
-    }
-
-    const { shareA, shareB } = computeSplitShares(
-      amt,
-      tx.splitType,
-      tx.paidBy,
-      tx.ratioPartnerA
-    );
-    shareOfA += shareA;
-    shareOfB += shareB;
-
-    categoryMap.set(tx.category, (categoryMap.get(tx.category) ?? 0) + amt);
-  }
-
-  // Net balance from Partner A's perspective before settlements:
-  // If Partner A paid more than Partner A's fair share, Partner B owes Partner A.
-  let netBalanceForA = paidByA - shareOfA;
-
-  for (const s of settlements) {
-    const sAmt = Math.max(0, Math.round(s.amount));
-    if (s.fromPartner === 'partner_b' && s.toPartner === 'partner_a') {
-      // Partner B paid back Partner A, reducing what B owes A
-      netBalanceForA -= sAmt;
-    } else if (s.fromPartner === 'partner_a' && s.toPartner === 'partner_b') {
-      // Partner A paid back Partner B, reducing what A owes B (increasing A's net)
-      netBalanceForA += sAmt;
-    }
-  }
-
-  const categoryTotals = Array.from(categoryMap.entries())
-    .map(([category, amount]) => ({
-      category,
-      amount,
-      percentage:
-        totalSharedExpense > 0
-          ? Math.round((amount / totalSharedExpense) * 100)
-          : 0,
-    }))
-    .sort((a, b) => b.amount - a.amount);
-
-  return {
-    totalSharedExpense,
-    totalAutoRecordedCount,
-    totalManualCount,
-    paidByA,
-    paidByB,
-    shareOfA,
-    shareOfB,
-    netBalanceForA,
-    categoryTotals,
-  };
-}
-
-export function buildTransactionsCsv(
-  transactions: Transaction[],
-  partnerNames: Record<PartnerId, string>
-): string {
-  const headers = [
-    'ID',
-    'Tanggal',
-    'Judul',
-    'Merchant',
-    'Kategori',
-    'Nominal_IDR',
-    'Dibayar_Oleh',
-    'Skema_Split',
-    'Porsi_Partner_A_Pct',
-    'Sumber',
-    'Terverifikasi',
-  ];
-
-  const escapeCsv = (val: string | number | boolean) => {
-    const s = String(val ?? '');
-    if (s.includes(',') || s.includes('"') || s.includes('\n')) {
-      return `"${s.replace(/"/g, '""')}"`;
-    }
-    return s;
-  };
-
-  const rows = transactions.map((tx) =>
-    [
-      tx.id,
-      tx.occurredAt,
-      tx.title,
-      tx.merchant,
-      tx.category,
-      tx.amount,
-      partnerNames[tx.paidBy],
-      tx.splitType,
-      tx.ratioPartnerA,
-      tx.source,
-      tx.isVerified ? 'Ya' : 'Belum',
-    ]
-      .map(escapeCsv)
-      .join(',')
-  );
-
-  return [headers.join(','), ...rows].join('\n');
+export function toCsv(rows: (string | number)[][]) {
+  return rows
+    .map((row) =>
+      row
+        .map((value) => {
+          let s = String(value);
+          // Teks dari notifikasi bisa dieksekusi Excel sebagai formula.
+          if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+          return `"${s.replace(/"/g, '""')}"`;
+        })
+        .join(','),
+    )
+    .join('\n');
 }
