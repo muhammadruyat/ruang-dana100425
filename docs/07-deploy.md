@@ -22,18 +22,11 @@ Cek dulu MX domain: Email Routing menggantikan penerima email yang ada.
 - Email Routing: aktifkan, verifikasi `ADMIN_EMAIL` sebagai destination, nyalakan subaddressing.
 - Rule `catat@nadasaurus.my.id` > Send to Worker `ruang-dana-email`.
 
-## 4. MacroDroid (satu macro per aplikasi)
-- Trigger: Notification Received > pilih SeaBank / BRImo / ShopeePay / Shopee / GoPay / Gojek.
-- Action: HTTP Request POST `https://ruang-dana.nadasaurus.my.id/api/webhooks/ingest?app=<package>`
-- Header: `X-Webhook-Secret: <kunci>`. Content type `text/plain`.
+## 4. MacroDroid (satu macro)
+- Trigger: Notification Received > centang SeaBank, BRImo, Shopee, ShopeePay, GoPay, Gojek.
+- Action: HTTP Request POST `https://ruang-dana.nadasaurus.my.id/api/webhooks/ingest`
+- Header: `X-Webhook-Secret` = kunci, `X-App` = magic text nama aplikasi notifikasi. Content type `text/plain`.
 - Body: magic text judul notifikasi, enter, magic text isi notifikasi.
-
-| Aplikasi | package |
-|---|---|
-| SeaBank | `id.co.bankbkemobile.digitalbank` |
-| BRImo | `id.co.bri.brimo` |
-| ShopeePay / Shopee | `com.shopeepay.id` / `com.shopee.id` |
-| GoPay / Gojek | `com.gojek.gopay` / `com.gojek.app` |
 
 ## 5. Gmail
 - Tambah alamat forwarding `catat+<kunci>@nadasaurus.my.id`.

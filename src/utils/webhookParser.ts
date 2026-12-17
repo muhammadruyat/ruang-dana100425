@@ -1,11 +1,15 @@
 export const APPS: Record<string, string> = {
   'id.co.bankbkemobile.digitalbank': 'SeaBank',
   'id.co.bri.brimo': 'BRImo',
-  'com.shopee.id': 'ShopeePay',
+  'com.shopee.id': 'Shopee',
   'com.shopeepay.id': 'ShopeePay',
-  'com.gojek.app': 'GoPay',
+  'com.gojek.app': 'Gojek',
   'com.gojek.gopay': 'GoPay',
 };
+
+// MacroDroid satu makro hanya bisa mengirim nama aplikasi, bukan package.
+export const appPackage = (app: string) =>
+  Object.hasOwn(APPS, app) ? app : Object.keys(APPS).find((id) => APPS[id].toLowerCase() === app.trim().toLowerCase());
 
 // Sesuaikan dengan pengirim yang benar-benar muncul di Gmail.
 const SENDER_DOMAINS = ['seabank.co.id', 'bri.co.id', 'shopee.com', 'shopee.co.id', 'gojek.com', 'gopay.co.id'];

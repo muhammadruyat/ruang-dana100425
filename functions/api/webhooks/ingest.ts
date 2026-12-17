@@ -1,4 +1,4 @@
-import { APPS } from '../../../src/utils/webhookParser';
+import { appPackage } from '../../../src/utils/webhookParser';
 import { type Env, ingest } from '../../_lib/pipeline';
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
@@ -6,10 +6,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!key) return Response.json({ status: 'unauthorized' }, { status: 401 });
 
   // Badan teks polos (baris 1 judul) agar tanda kutip di notifikasi tidak merusak JSON MacroDroid.
-  const app = new URL(request.url).searchParams.get('app') ?? '';
+  const sent = new URL(request.url).searchParams.get('app') ?? request.headers.get('X-App') ?? '';
   const [title, ...rest] = (await request.text()).split('\n');
   // Notifikasi aplikasi lain tidak boleh tersimpan sama sekali.
-  if (!Object.hasOwn(APPS, app)) return Response.json({ status: 'app_not_allowed' }, { status: 403 });
+  const app = appPackage(sent);
+  if (!app) return Response.json({ status: 'app_not_allowed' }, { status: 403 });
 
   const result = await ingest(env, {
     key,
