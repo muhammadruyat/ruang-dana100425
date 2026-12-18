@@ -3,13 +3,13 @@ import { test } from 'node:test';
 import { onRequestPost } from '../functions/api/webhooks/ingest';
 import { appFromText, appPackage } from '../src/utils/webhookParser';
 
-const call = async (url: string, headers: Record<string, string>) => {
-  const request = new Request(url, { method: 'POST', headers, body: 'BRImo\nRp10.000' });
+const call = async (url: string, headers: Record<string, string>, body = 'BRImo\nRp10.000') => {
+  const request = new Request(url, { method: 'POST', headers, body });
   return (await onRequestPost({ request, env: {} } as never)).status;
 };
 
 test('tanpa kunci ditolak', async () => assert.equal(await call('https://x/api?app=id.co.bri.brimo', {}), 401));
-test('aplikasi di luar daftar ditolak', async () => assert.equal(await call('https://x/api?app=com.whatsapp', { 'X-Webhook-Secret': 'k' }), 403));
+test('aplikasi di luar daftar ditolak', async () => assert.equal(await call('https://x/api?app=com.whatsapp', { 'X-Webhook-Secret': 'k' }, 'Pesan\nRp10.000'), 403));
 
 test('nama aplikasi dikenali lewat X-App', () => {
   assert.equal(appPackage('BRImo'), 'id.co.bri.brimo');
