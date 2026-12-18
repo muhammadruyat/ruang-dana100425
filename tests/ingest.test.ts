@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { onRequestPost } from '../functions/api/webhooks/ingest';
-import { appPackage } from '../src/utils/webhookParser';
+import { appFromText, appPackage } from '../src/utils/webhookParser';
 
 const call = async (url: string, headers: Record<string, string>) => {
   const request = new Request(url, { method: 'POST', headers, body: 'BRImo\nRp10.000' });
@@ -22,4 +22,10 @@ test('nama panjang tetap dikenali, kosong ditolak', () => {
   assert.equal(appPackage('SeaBank Indonesia'), 'id.co.bankbkemobile.digitalbank');
   assert.equal(appPackage(''), undefined);
   assert.equal(appPackage('[not_app_name]'), undefined);
+});
+
+test('aplikasi dideteksi dari teks bila X-App tidak terisi', () => {
+  assert.equal(appFromText('BRImo\nPembayaran QRIS Rp10.000'), 'id.co.bri.brimo');
+  assert.equal(appFromText('Pembayaran GoPay Rp10.000'), 'com.gojek.gopay');
+  assert.equal(appFromText('Halo apa kabar'), undefined);
 });

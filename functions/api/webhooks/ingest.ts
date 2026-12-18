@@ -1,4 +1,4 @@
-import { appPackage } from '../../../src/utils/webhookParser';
+import { appFromText, appPackage } from '../../../src/utils/webhookParser';
 import { type Env, ingest } from '../../_lib/pipeline';
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
@@ -9,7 +9,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const sent = new URL(request.url).searchParams.get('app') ?? request.headers.get('X-App') ?? '';
   const [title, ...rest] = (await request.text()).split('\n');
   // Notifikasi aplikasi lain tidak boleh tersimpan sama sekali.
-  const app = appPackage(sent);
+  const app = appPackage(sent) ?? appFromText(`${title}\n${rest.join('\n')}`);
   if (!app) return Response.json({ status: 'app_not_allowed', received: sent.slice(0, 60) }, { status: 403 });
 
   const result = await ingest(env, {

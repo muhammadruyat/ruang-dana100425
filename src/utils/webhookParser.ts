@@ -17,6 +17,13 @@ export const appPackage = (app: string) => {
     Object.keys(APPS).find((id) => name.includes(APPS[id].toLowerCase()));
 };
 
+// Cadangan bila header X-App kosong atau magic text tidak terisi.
+export const appFromText = (text: string) => {
+  const t = text.toLowerCase();
+  return Object.keys(APPS).find((id) => t.includes(APPS[id].toLowerCase())) ??
+    (/\bbri\b/.test(t) ? 'id.co.bri.brimo' : /\bgo-?pay\b/.test(t) ? 'com.gojek.gopay' : undefined);
+};
+
 // Sesuaikan dengan pengirim yang benar-benar muncul di Gmail.
 const SENDER_DOMAINS = ['seabank.co.id', 'bri.co.id', 'shopee.com', 'shopee.co.id', 'gojek.com', 'gopay.co.id'];
 
