@@ -10,7 +10,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const [title, ...rest] = (await request.text()).split('\n');
   // Notifikasi aplikasi lain tidak boleh tersimpan sama sekali.
   const app = appPackage(sent);
-  if (!app) return Response.json({ status: 'app_not_allowed' }, { status: 403 });
+  if (!app) return Response.json({ status: 'app_not_allowed', received: sent.slice(0, 60) }, { status: 403 });
 
   const result = await ingest(env, {
     key,

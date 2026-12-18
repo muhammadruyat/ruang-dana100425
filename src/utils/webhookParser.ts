@@ -8,8 +8,14 @@ export const APPS: Record<string, string> = {
 };
 
 // MacroDroid satu makro hanya bisa mengirim nama aplikasi, bukan package.
-export const appPackage = (app: string) =>
-  Object.hasOwn(APPS, app) ? app : Object.keys(APPS).find((id) => APPS[id].toLowerCase() === app.trim().toLowerCase());
+export const appPackage = (app: string) => {
+  const name = app.trim().toLowerCase();
+  if (Object.hasOwn(APPS, app)) return app;
+  if (!name) return undefined;
+  // Nama di HP bisa lebih panjang, misal "BRImo BRI" atau "SeaBank Indonesia".
+  return Object.keys(APPS).find((id) => name === APPS[id].toLowerCase()) ??
+    Object.keys(APPS).find((id) => name.includes(APPS[id].toLowerCase()));
+};
 
 // Sesuaikan dengan pengirim yang benar-benar muncul di Gmail.
 const SENDER_DOMAINS = ['seabank.co.id', 'bri.co.id', 'shopee.com', 'shopee.co.id', 'gojek.com', 'gopay.co.id'];

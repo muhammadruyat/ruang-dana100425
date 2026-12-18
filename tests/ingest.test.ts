@@ -16,3 +16,10 @@ test('nama aplikasi dikenali lewat X-App', () => {
   assert.equal(appPackage('gojek'), 'com.gojek.app');
   assert.equal(appPackage('WhatsApp'), undefined);
 });
+
+test('nama panjang tetap dikenali, kosong ditolak', () => {
+  assert.equal(appPackage('BRImo BRI'), 'id.co.bri.brimo');
+  assert.equal(appPackage('SeaBank Indonesia'), 'id.co.bankbkemobile.digitalbank');
+  assert.equal(appPackage(''), undefined);
+  assert.equal(appPackage('[not_app_name]'), undefined);
+});
