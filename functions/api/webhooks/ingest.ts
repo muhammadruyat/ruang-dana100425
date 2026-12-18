@@ -9,7 +9,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const sent = new URL(request.url).searchParams.get('app') ?? request.headers.get('X-App') ?? '';
   const [title, ...rest] = (await request.text()).split('\n');
   // Notifikasi aplikasi lain tidak boleh tersimpan sama sekali.
-  const app = appPackage(sent) ?? appFromText(`${title}\n${rest.join('\n')}`);
+  // Magic text yang gagal terisi (kosong atau masih "{...}") tidak bisa diverifikasi; pembatasan
+  // aplikasinya lalu bergantung pada trigger makro. Nama yang terisi tapi asing tetap ditolak.
+  const unresolved = !sent.trim() || /^[{\[].*[}\]]$/.test(sent.trim());
+  const app = unresolved ? (appFromText(`${title}\n${rest.join('\n')}`) ?? 'tidak-diketahui') : appPackage(sent);
   if (!app) return Response.json({ status: 'app_not_allowed', received: sent.slice(0, 60) }, { status: 403 });
 
   const result = await ingest(env, {

@@ -33,3 +33,11 @@ test('peringatan PIN di footer email tidak memblokir struk', () => {
   assert.equal(r.status, 'accepted');
   assert.equal(parsePayment('', '482913 kode kamu. Jangan berikan OTP ke siapa pun.').status, 'filtered_privacy');
 });
+
+test('notifikasi SeaBank asli', () => {
+  const out = parsePayment('Realtime Transfer', 'Kamu baru melakukan transfer senilai Rp10.000 kepada CANTIKA ANIQ pada 18 Des 2026 17:49 (WIB). Jika kamu tidak melakukan ini, segera hubungi 1500130.');
+  assert.deepEqual([out.status, (out as { amount?: number }).amount], ['accepted', 10000]);
+  assert.equal(parsePayment('Transfer Masuk', 'Kamu menerima transfer sebesar Rp100.000').status, 'filtered_privacy');
+  assert.equal(parsePayment('Topup e-wallet', 'Topup GoPay Rp50.000').status, 'filtered_privacy');
+  assert.equal((parsePayment('Pembayaran QRIS berhasil', 'Pembayaran QRIS untuk warkop mamang sebesar Rp15.000') as { merchant?: string }).merchant, 'warkop mamang');
+});

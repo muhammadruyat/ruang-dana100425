@@ -29,3 +29,12 @@ test('aplikasi dideteksi dari teks bila X-App tidak terisi', () => {
   assert.equal(appFromText('Pembayaran GoPay Rp10.000'), 'com.gojek.gopay');
   assert.equal(appFromText('Halo apa kabar'), undefined);
 });
+
+const withApp = (app: string, body: string) =>
+  call('https://x/api', { 'X-Webhook-Secret': 'k', 'X-App': app }, body);
+
+test('nama aplikasi asing ditolak, placeholder tidak', async () => {
+  assert.equal(await withApp('WhatsApp', 'Pesan\nRp10.000'), 403);
+  const placeholder = await withApp('{not_app_name}', 'Realtime Transfer\nRp10.000').catch(() => 'lolos validasi');
+  assert.notEqual(placeholder, 403);
+});

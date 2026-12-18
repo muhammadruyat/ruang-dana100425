@@ -57,7 +57,7 @@ export function parsePayment(title: string, body: string) {
 
   const named =
     text.match(/(?:merchant|toko|penerima)\s*[:\-]\s*([^\n.,]{2,40})/i) ??
-    body.match(/\b(?:di|ke|kepada)\s+([A-Za-z0-9][A-Za-z0-9 &'\-]{1,38}?)(?=\s+(?:sebesar|senilai|berhasil|sukses|pada|tgl|rp|idr|dengan|via)\b|[.,\n]|$)/i);
+    body.match(/\b(?:di|ke|kepada|untuk)\s+([A-Za-z0-9][A-Za-z0-9 &'\-]{1,38}?)(?=\s+(?:sebesar|senilai|berhasil|sukses|pada|tgl|rp|idr|dengan|via)\b|[.,\n]|$)/i);
   const merchant = named?.[1].trim() || 'Pembayaran tanpa nama';
   const category = CATEGORIES.find(([, pattern]) => pattern.test(text))?.[0] ?? 'lainnya';
 
